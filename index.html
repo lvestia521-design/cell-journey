@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>纸上微光 · 一剂活着的药</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="preload" as="image" href="identity.webp" fetchpriority="high"><title>纸上微光 · 一剂活着的药</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;background:#f9eac4;color:#293c19;height:100%;font:16px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;user-select:none}
 #play{position:relative;width:100%;height:100dvh;isolation:isolate;overflow:hidden;touch-action:none;--u:min(1.05vw,1.87dvh)}
@@ -42,7 +42,7 @@ dialog::backdrop{background:#2d311659;backdrop-filter:blur(5px)}dialog h2{font:2
 <script>
 'use strict';
 const $=s=>document.getElementById(s), layer=$('layer'), game=$('play'), intro=$('intro'),paper=$('paper'),change=$('change'), nav=$('nav'), c=$('ink').getContext('2d'), l=$('lights').getContext('2d');
-const media=['identity.png','light.png','stream.png','fibers.png','arrival.png'].map(url=>{let img=new Image();img.src=url;return img});
+const media=['identity.webp','light.webp','stream.webp','fibers.webp','arrival.webp'].map(url=>{let img=new Image();img.src=url;return img});
 const {sin,cos,PI,hypot}=Math, tau=PI*2, limit=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{let x=limit(t);return x*x*(3-2*x)},frac=n=>n-Math.floor(n),rand=i=>frac(sin(i*311.76+18.5)*14352.123);
 let w,h,u,mob,short,stage='',time=0,last=performance.now(),bg=-1,paused=false,keys={},sel=-1,level=0,down=null,aim=null,stick=null,score=0,p={},objs=[],parts=[],tail=[],marks=[],hits=0,started=false,played=0,voyage=0,done=0,ready=false,freeze=0,flash=0;
 function backdrop(n,a=0){if(bg!==n){bg=n;paper.src=media[n].src;change.src=media[Math.min(n+1,4)].src}change.style.opacity=limit(a)}
