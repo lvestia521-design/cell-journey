@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="preload" as="image" href="identity.webp" fetchpriority="high"><title>纸上微光 · 一剂活着的药</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="preload" as="image" href="identity.webp" fetchpriority="high"><title>微光洄游 · 细胞之旅</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;background:#f9eac4;color:#293c19;height:100%;font:16px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;user-select:none}
 #play{position:relative;width:100%;height:100dvh;isolation:isolate;overflow:hidden;touch-action:none;--u:min(1.05vw,1.87dvh)}
@@ -111,9 +111,29 @@ body.turned dialog{inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50
  #play.shortTall[data-stage=chase] #instruction{top:15%}
  #play #instruction{pointer-events:none}
  #play.narrow[data-stage=arrive] .bottom button{padding:.5em .7em}
+#brand{position:absolute;left:5%;top:5%;font:clamp(21px,3vmin,38px) SimSun,serif;color:#344418;letter-spacing:.2em;text-shadow:0 0 8px #fff9df}
+ #play.tall #brand{left:50%;transform:translateX(-50%);top:31%;white-space:nowrap}
+ #play.tall[data-stage=home] .top{top:23%}
+ #play.tall #brand{font-size:17px;letter-spacing:.32em;top:15%}
+ #play.shortTall #brand{top:13%}
+ #play[data-stage=clear] .bottom{gap:7px}
+ #play[data-stage=clear] .bottom button{padding:.53em .86em;font-size:clamp(13px,1.2vw,18px)}
+ #play.tall[data-stage=chase] #instruction{width:99%;font-size:clamp(12px,3.45vw,16px)}
+ #play.wide[data-stage=chase] #instruction{width:56%;font-size:12px}
+ #play.flow #travel{background:#355e50dd;color:#fff8db;text-shadow:none;box-shadow:0 0 24px #fff9b5}
+ #play.flow #meter{background:#ffe197}
+ #play.flow #meter:after{background:#ffe197}
+ #play.flow #region{font-size:14px;letter-spacing:.12em}
+ #play.flow #ink{mix-blend-mode:normal}
+ #play.flow #travel{background:#163d44ad;border:1px solid #a5d3bc65;box-shadow:none}
+ #play.flow .hud,#play.flow #menu button,#play.flow #skipPath,#play.flow #jump{transition:none;background:#163b42e0;color:#fff2c6;border-color:#eedda35c}
+ #play.flow .hud b,#play.flow #progress span{color:#ffcf80!important}
+ #play.flow #sound.on{background:#667f55}
+ #play #scene{transition:filter 1s}
+ #play.narrow[data-stage=clear] .bottom button{padding:.5em .6em}
 </style></head>
 <body><main id="play"><div id="scene"><img id="paper" class="paper"><img id="change" class="paper"><img id="intro" alt="今天，你想成为谁？"></div><canvas id="ink"></canvas><canvas id="lights"></canvas><section id="layer"></section><nav id="nav"></nav></main><audio id="music" loop preload="none" src="music.mp3"></audio>
-<dialog id="guide"><header><h2>从哪里出发？</h2><button class="round" id="close" aria-label="关闭">×</button></header><button id="guideTurn" class="soft" hidden>横屏玩</button><div id="chapters"></div><p class="small" style="margin-top:20px">游动、得分和生命值为游戏设定。<br>现实中的神经前体细胞由手术移植至壳核。</p></dialog><dialog id="ranking"><header><h2>轻跃排行榜</h2><button id="rankClose" class="round" aria-label="关闭">×</button></header><div id="rankRows"></div><button id="rankGo" class="act" style="display:block;margin:22px auto 0">挑战一次</button></dialog>
+<dialog id="guide"><header><h2>从哪里出发？</h2><button class="round" id="close" aria-label="关闭">×</button></header><button id="guideTurn" class="soft" hidden>横屏玩</button><div id="chapters"></div><p class="small" style="margin-top:20px">游动、得分、生命值和颗粒颜色为游戏设定。<br>现实中的神经前体细胞由手术移植至壳核。</p></dialog><dialog id="ranking"><header><h2>轻跃排行榜</h2><button id="rankClose" class="round" aria-label="关闭">×</button></header><button id="swapRank" class="soft" style="font-size:14px">切换排行榜</button><div id="rankRows"></div><button id="rankGo" class="act" style="display:block;margin:22px auto 0">挑战一次</button></dialog>
 <script>
 'use strict';
 const $=s=>document.getElementById(s), layer=$('layer'), game=$('play'), intro=$('intro'),paper=$('paper'),change=$('change'), nav=$('nav'), c=$('ink').getContext('2d'), l=$('lights').getContext('2d');
@@ -139,7 +159,7 @@ function cell(kind,x,y,r,o={}){
  let nu=c.createRadialGradient(-.21,-.18,.02,-.06,.05,.59);nu.addColorStop(0,nucleus+'76');nu.addColorStop(1,nucleus+'bf');c.fillStyle=nu;c.fill();c.lineWidth=.8/r;c.strokeStyle=nucleus+'bd';c.stroke();c.clip();
  for(let i=0;i<86;i++)dot(rand(i)*1.25-.65,rand(i+160)-.5,.04+rand(i+90)*.06,nucleus+'15');c.restore();
  if(face){c.save();c.translate(.53,-.14);c.scale(1,blink?.15:1);for(let i of [-.12,.12])dot(i,0,Math.max(.037,1.62/r),'#253610');c.restore()}
- if(kind==='b')for(let i=0;i<6;i++){let a=tau*i/6+s,d=membrane(1,a,.062,time*.56+s);dot(d*cos(a),d*.91*sin(a),.09,'#b75216')}
+ if(kind==='b')for(let i=0;i<6;i++){let a=tau*i/6+s,d=membrane(1,a,.062,time*.56+s);dot(d*cos(a),d*.91*sin(a),Math.max(.105,2.45/r),o.protective?'#267d79':'#c74e10')}
  if(o.car)for(let i=-2;i<=2;i++){let a=i*.5-.2,d=membrane(1,a,.062,time*.56+s);let len=.37*ease((o.car-i*.08-.2)*1.7);if(len>.002)receptor(d*cos(a)*1.03,d*sin(a)*.91,a,len)}
  if(o.red){c.globalAlpha=alpha*limit(o.red)*.66;dot(0,0,1,'#e54221')}c.restore()
 }
@@ -157,7 +177,7 @@ function dust(){for(let i=0;i<47;i++){let t=time*.45+i,k=rand(i+80)*.5+.25;let x
 function drawPath(x1,y1,x2,y2,a=1,active=false){c.save();c.globalAlpha=a;c.beginPath();c.moveTo(x1,y1);c.bezierCurveTo(x1,y1*.45+y2*.55,x2,y1*.55+y2*.45,x2,y2);c.strokeStyle=active?'#bd6226':'#657033a0';c.lineWidth=active?2:1.2;c.setLineDash(active?[3,5]:[2,5]);c.lineDashOffset=-time*9;c.stroke();c.restore()}
 function burst(x,y,color,count=25,r=u*.1){for(let i=0;i<count;i++){let a=i*2.4,d=r*(.4+.65*rand(i));parts.push({x,y,tx:cos(a)*d,ty:sin(a)*d,t:0,color,r:1+rand(2*i)*2})}}
 function fx(dt){for(let f of parts){f.t+=dt*1.45;let v=1-(1-f.t)**3,x=f.x+f.tx*v,y=f.y+f.ty*v;c.save();c.globalAlpha=limit(1-f.t);dot(x,y,f.r,f.color);c.restore();if(f.r>2)glow(x,y,10,1-f.t)}parts=parts.filter(f=>f.t<1);
- for(let f of marks){f.t+=dt*1.36;c.save();c.globalAlpha=limit(1.7-f.t*1.7);label(f.txt,limit(f.x,23,w-23),Math.max(65,f.y-f.t*45),limit(u*.042,22,36),f.txt.includes('−')?'#a5251c':'#52671a','Georgia');c.restore()}marks=marks.filter(f=>f.t<1)}
+ for(let f of marks){f.t+=dt*1.36;c.save();c.globalAlpha=limit(1.7-f.t*1.7);label(f.txt,limit(f.x,23,w-23),Math.max(65,f.y-f.t*45),limit(u*.042,22,36),stage==='swim'&&played>=FLOW_AT?'#fff4b9':f.txt.includes('−')?'#a5251c':'#52671a','Georgia');c.restore()}marks=marks.filter(f=>f.t<1)}
 function beginLayer(ctx){
  // Clear the whole backing store even after a context reset or a fractional zoom.
  const {width,height}=ctx.canvas;
@@ -206,22 +226,22 @@ for(let [id] of index)click('to-'+id,()=>{$('guide').close();go(id)});click('clo
 function clearInput(){keys={};down=aim=stick=null;if($('thumb'))$('thumb').style.transform='none'}
 let finished=false;
 function go(s){
- finished=stage==='chase'&&s==='clear'&&hits===3;
- clearInput();let seek=({fiber:.47,gold:.84})[s]||0;if(seek)s='swim';if(s!=='arrive'&&s!=='swim')record=null;
+ finished=stage==='chase'&&s==='clear';let totalHits=hits;game.classList.remove('flow');wake=[];
+ clearInput();let seek=({fiber:.47,gold:.84})[s]||0;if(seek)s='swim';if(!finished&&s!=='arrive'&&s!=='swim')record=null;
  stage=s;boost=rest=0;time=0;done=played=hits=flash=freeze=0;ready=started=paused=false;sel=-1;parts=[];tail=[];objs=[];marks=[];p={};voyage=seek;level=s==='neural'?1:0;
  backdrop(s==='arrive'?4:s==='swim'||s==='chase'?2:1);menu();intro.style.display=s==='home'&&!mob?'block':'none';game.dataset.stage=s;
  let str='';
  if(s==='home'){
-   intro.src=media[0].src;str=(mob?header('今天，你想成为谁？'):'')+button('chooseT',mob?'T 细胞':'','homepick','aria-label="T 细胞"')+button('chooseS',mob?'干细胞':'','homepick b','aria-label="干细胞"')+'<div class="mid ask" style="top:84%">轻点一颗细胞，开始旅程</div>'
+   intro.src=media[0].src;str='<div id="brand">微光洄游</div>'+(mob?header('今天，你想成为谁？'):'')+button('chooseT',mob?'T 细胞':'','homepick','aria-label="T 细胞"')+button('chooseS',mob?'干细胞':'','homepick b','aria-label="干细胞"')+'<div class="mid ask" style="top:84%">轻点一颗细胞，开始旅程</div>'
  }else if(s==='equip'){
    str=header('给 T 细胞装上 CAR','有了这个受体，就能认出 B 细胞表面的 CD19。','系统性红斑狼疮  ·  研究场景')+button('equipDot','','homepick','aria-label="点选受体" style="left:57%;top:34%;height:30%;width:24%"')+bottom(button('equip','装上 CAR'))
  }else if(s==='chase'||s==='swim'){
    let chase=s==='chase';score=0;str='<div class="hud"><span id="progress"></span><i></i><span><b id="points">'+score+'</b> 分</span></div><div class="mid" id="instruction">'+(chase?chasePrompt():'轻点上游 · 跟着金光穿过空隙')+'</div>'+(chase?'<div id="joystick" aria-label="移动摇杆"><div id="thumb"></div></div>'+button('dash','冲刺','dash'):button('skipPath','直达结局<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3L11 9L3 15ZM15 3V15"/></svg>','soft')+button('jump',icon('up')+'轻跃','jump')+'<div id="travel"><div id="region"></div><span><em id="meter"></em></span></div>');
    if(chase)resetChase();else resetSwim()
  }else if(s==='clear'){
-   str=header('谢谢你，CAR-T！','你清除了参与自身免疫反应的 B 细胞，\n帮助这位狼疮患者减轻了免疫攻击。',finished?'模拟追踪完成  ·  '+score+' 分':'系统性红斑狼疮  ·  模拟情景')
-     +'<div class="mid sub takeaway">两种 B 细胞都有 CD19。'+(short?'':'<br>')+'只认这个标记，CAR-T 也可能清除正常 B 细胞。</div>'
-     +bottom(button('again','再追一次','soft'),button('other','去看干细胞'))
+   str=header('谢谢你，CAR-T！',(!finished||totalHits)?'你清除了参与自身免疫反应的 B 细胞，\n帮助这位狼疮患者减轻了免疫攻击。':'这次清除的是正常 B 细胞。\n再试一次，追踪橙色颗粒吧。',finished?'生命耗尽 · 命中 '+totalHits+' 颗 · '+score+' 分':'系统性红斑狼疮 · 模拟情景')
+     +'<div class="mid sub takeaway">颜色是游戏提示。'+(short?'':'<br>')+'两者都有 CD19，CAR-T 也可能清除正常 B 细胞。</div>'
+     +bottom(button('again','再追一次','soft'),button('rank','排行榜'),button('other','去看干细胞'))
  }else if(s==='goal'){
    str=header('记住这颗金色的神经元','帕金森病中，部分产生多巴胺的神经元逐渐丢失。\n你的任务是找到能长成它的前体细胞。','帕金森病  ·  细胞替代研究')+bottom(button('remember','记住了，去找它'))
  }else if(s==='tree'||s==='neural'){
@@ -232,7 +252,7 @@ function go(s){
  }else if(s==='morph'){
    str=header('一颗细胞，慢慢有了方向','多巴胺能神经前体细胞','分化中')+bottom(button('sail','前往壳核','act','disabled'))
  }else if(s==='arrive'){
-   str=header('壳核里，亮起新的信号','移植的前体细胞有机会在这里成熟，释放多巴胺。','抵达壳核'+(record?'  ·  '+record.score+' 分  ·  '+(record.rank<=10?'本机第 '+record.rank+' 名':'未进前十'):''))+bottom(button('again','再游一次','soft'),button('rank','排行榜'),button('other','回到起点','soft'))
+   str=header('谢谢你，微光信使！','你把神经前体细胞送到了壳核。\n它们有机会在这里成熟，释放多巴胺。','抵达壳核'+(record?'  ·  '+record.score+' 分  ·  '+(record.rank<=10?'本机第 '+record.rank+' 名':'未进前十'):''))+bottom(button('again','再游一次','soft'),button('rank','排行榜'),button('other','回到起点','soft'))
  }else{
  let a=s==='raw',b=s==='early';str=header(a?'还没有分化':b?'方向对了，还差一步':'走到了另一条路',a?'未分化的多能干细胞可能异常增殖，形成畸胎瘤。':b?'这些早期细胞还没确定类型，可能继续增殖，\n也可能无法补上需要的功能。':'它有自己的工作，却补不上这里需要的多巴胺信号。',a||b?'一种可能的风险':'分化结果')+bottom(button('back','重新选择'))
  }
@@ -249,12 +269,13 @@ function bindTree(){
  click('confirm',()=>{if(sel<0)return;wrong=level?'n'+sel:String(sel);go(sel===1?(level?'morph':'neural'):'miss')});click('leave',()=>go(level?'early':'raw'))
 }
 // Soft, translucent silhouettes. The same axes drive rendering and contact.
+const nightColors=[['#abd6be','#d4e7aa','#547960'],['#bca9c4','#e8c7dc','#664970'],['#95c6c0','#a5e4df','#386267'],['#d5b4a1','#f5d6bc','#8e6456']];
 const washes=[
  ['#99a58d','#54684d','#718052'],['#b0a2b4','#756476','#715a72'],
  ['#9aa89e','#586c62','#52685f'],['#b4a692','#776147','#856653']
 ];
 function drifter(x,y,rx,ry,a,type,seed,red=0,alpha=1){
- const [wash,edge,core]=washes[type],r=Math.min(rx,ry),phase=time*.83+seed;
+ const [wash,edge,core]=stage==='swim'&&played>=FLOW_AT?nightColors[type]:washes[type],r=Math.min(rx,ry),phase=time*.83+seed;
  c.save();c.translate(x,y);c.rotate(a);c.scale(rx,ry);c.globalAlpha=alpha;
  for(let pass=0;pass<3;pass++){
    c.beginPath();
@@ -293,12 +314,12 @@ function makeChaser(x,y,b,i){
  const type=(i+1)%4;
  return {x:x*w,y:y*h,r:u*(b?.061:[.063,.062,.058,.057][type]),b,i,type,dx:(i%2?1:-1)*(.081+.071*rand(i+33)),dy:(i%3?1:-1)*(.063+.06*rand(i+11)),red:0,contact:false,kill:0,born:0}
 }
-function chasePrompt(){return mob||short?'拖动摇杆追橙点，绕开灰色细胞':'拖动细胞或按方向键追橙点，空格冲刺'}
+function chasePrompt(){return '橙点 +5　青点 −2 并掉一颗心　灰色 −1'}
 function revealB(o){
  const age=time-o.kill,f=limit(age/.68),normal=o.protective;
  if(f>=1)return;
  const fade=1-ease((f-.31)/.69),color=normal?'#a83b32':'#648333';
- cell('b',o.x,o.y,o.r*(.38+.62*fade),{s:o.i*1.7,red:normal?.72:0,alpha:fade});
+ cell('b',o.x,o.y,o.r*(.38+.62*fade),{s:o.i*1.7,protective:normal,red:normal?.72:0,alpha:fade});
  if(normal){c.save();c.globalAlpha=fade;ring(o.x,o.y,o.r*(1.08+.58*f),color,time);c.restore()}
  else glow(o.x,o.y,o.r*1.95,fade*.93)
 }
@@ -307,7 +328,7 @@ function revealLabels(){
    if(!o.kill)continue;
    const t=(time-o.kill)/1.15;if(t>=1)continue;
    const normal=o.protective,color=normal?'#9d3423':'#475a23';
-   const txt=normal?'正常 B 细胞  −2':'参与自身免疫反应  +5';
+   const txt=normal?'正常 B 细胞 −2 ♥':'参与自身免疫反应  +5';
    const fs=limit(u*.038,13,19),half=fs*(normal?4.8:5.9);
    const x=limit(o.x,half+5,w-half-5),y=Math.max(62,o.y-o.r-17-21*t);
    c.save();c.globalAlpha=limit((1-t)*4);c.fillStyle='#fff5d8eb';c.beginPath();
@@ -316,26 +337,32 @@ function revealLabels(){
  }
 }
 function resetChase(){
+ lives=3;safeUntil=0;flight=null;record=null;
  p={x:w*.27,y:h*.54,r:u*.071,a:-.2};
  objs=[[.62,.345,1],[.845,.58,1],[.45,.69,1],[.4,.406,0],[.64,.59,0],[.18,.30,0],[.80,.395,1]].map(([x,y,b],i)=>makeChaser(x,y,b,i));
- // The same marker, silhouette and motion are used for both B-cell roles.
+ // Colour is a player hint only. Both B cells carry CD19.
  const group=objs.filter(o=>o.b);
  group[Math.floor(Math.random()*group.length)].protective=true;
 }
-function bringDrifter(){
+function bringDrifter(replace=null){
  // Arrive in open water with a short grace period, never on top of the player.
  let spots=[[.12,.38],[.875,.32],[.51,.71],[.73,.69],[.24,.46],[.46,.3],[.66,.47],[.89,.6],[.27,.68]];
  const free=([x,y])=>Math.min(...[p,...objs].filter(item=>!item.kill).map(item=>hypot(item.x-x*w,item.y-y*h)-item.r-(item===p?u*.11:0)));
- const [x,y]=spots.sort((a,b)=>free(b)-free(a))[0],o=makeChaser(x,y,0,objs.length);
- o.born=time;objs.push(o)
+ const [x,y]=spots.sort((a,b)=>free(b)-free(a))[0],o=makeChaser(x,y,replace?1:0,replace?replace.i:objs.length);
+ o.born=time;
+ if(replace){
+   const normal=objs.filter(t=>t.b&&!t.kill&&t.protective).length;
+   o.protective=normal<(hits>=6?2:1);
+   Object.assign(replace,o)
+ }else objs.push(o)
 }
 function drift(dt){
  for(const o of objs){
    if(o.kill)continue;
-   const speed=o.b?1.18+.12*hits:1+.16*hits;
+   const speed=o.b?1.18+.105*Math.min(hits,9):1+.13*Math.min(hits,8);
    if(o.b){
      const dx=o.x-p.x,dy=o.y-p.y,d=hypot(dx,dy)||1;
-     const move=limit(1-d/(.37*u))*(.28+.06*hits)*dt*u;
+     const move=limit(1-d/(.37*u))*(.28+.033*Math.min(hits,8))*dt*u;
      o.x+=dx/d*move;o.y+=dy/d*move;
    }
    o.x+=(o.dx+.026*cos(time*1.5+o.i))*u*dt*speed;
@@ -374,6 +401,13 @@ function trail(dt){
  tail=tail.filter(t=>t.t<1)
 }
 function chase(dt){
+ if(done){
+   let fade=limit((time-done)/.85);
+   for(const o of objs)if(!o.kill){if(o.b)cell('b',o.x,o.y,o.r,{protective:o.protective,alpha:1-fade});else drifter(o.x,o.y,o.r,o.r,0,o.type,o.i,0,1-fade)}
+   cell('t',p.x,p.y,p.r*(1-.78*fade),{a:p.a,car:1.3,alpha:1-fade});revealLabels();
+   if(fade>=1)go('clear');return
+ }
+ for(const o of objs)if(o.b&&o.kill&&time-o.kill>1.18)bringDrifter(o);
  let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
  if(stick){dx=stick.x;dy=stick.y}boost=Math.max(0,boost-dt);rest=Math.max(0,rest-dt);$('dash').disabled=rest>0;$('dash').textContent=rest>0?Math.max(.1,rest).toFixed(1)+' s':'冲刺';if(boost&&!(dx||dy||aim)){dx=cos(p.a);dy=sin(p.a)}let speed=Math.min(u*.89,775)*dt*(boost?2.02:1);if(aim){let len=hypot(aim.x-p.x,aim.y-p.y);dx=(aim.x-p.x)/Math.max(speed,len,.1);dy=(aim.y-p.y)/Math.max(speed,len,.1);if(!down&&len<2)aim=null}
  let norm=Math.max(1,hypot(dx,dy));if(hypot(dx,dy)>.05){p.a=Math.atan2(dy,dx);p.x+=dx*speed/norm;p.y+=dy*speed/norm}
@@ -386,46 +420,53 @@ function chase(dt){
    const age=o.born?limit((time-o.born)/.57):1;
    const angle=.48*sin(time*.72+o.i),rx=o.r*[1.04,1.06,1.46,1.02][o.type],ry=o.r*[.93,.86,.65,.99][o.type];
    const d=hypot(p.x-x,p.y-y),touch=o.b?d<o.r*.94+p.r*1.24:age>=1&&overlaps(x,y,rx,ry,angle,p.r*.89);
-   if(started&&touch&&!o.contact&&!done){if(o.b){
+   if(started&&age>=1&&touch&&!o.contact&&!done){if(o.b){
        o.kill=time||.00001;o.y=y;p.a=Math.atan2(y-p.y,x-p.x);
-       if(o.protective){score-=2;flash=.15}
+       if(o.protective){
+         score-=2;flash=.2;lives--;
+         if(!lives){done=time||.00001;saveRun();clearInput();burst(p.x,p.y,'#839448',25,p.r*1.7)}
+       }
        else{
          score+=5;hits++;burst(x,y,'#cf7518',12,o.r*1.45);
-         if(hits===3)done=time||.00001;
-         else{bringDrifter();if(hits===2)bringDrifter()}
+         if([1,3,6].includes(hits))bringDrifter();
+
        }
      }else hit(o,x,y-o.r-4)}
    if(!touch&&d>p.r+Math.max(rx,ry)+4)o.contact=false;else if(touch)o.contact=true;
-   if(o.b)cell('b',x,y,o.r,{s:o.i*1.7,a:angle*.54});
+   if(o.b)cell('b',x,y,o.r,{protective:o.protective,alpha:ease(age),s:o.i*1.7,a:angle*.54});
    else drifter(x,y,rx,ry,angle,o.type,o.i*1.7,o.red*4,.92*ease(age));o.red=Math.max(0,o.red-dt);
    if(!started&&o.i===0)label('CD19',x,y-o.r-16,limit(u*.024,13,23),'#974515');
    if(!started&&o.i===3)label('碰到 −1',x,y-o.r-16,limit(u*.023,12,22),'#65604a')
  }
- cell('t',p.x,p.y,p.r,{a:p.a,car:1.3,red:flash*4});$('progress').textContent=hits+' / 3';$('points').textContent=score;revealLabels();
- $('instruction').style.opacity=limit(1-played*.69);if(done&&time-done>1.03)go('clear')
+ cell('t',p.x,p.y,p.r,{a:p.a,car:1.3,red:flash*4});$('progress').innerHTML='<span style="color:#a14029">'+'♥'.repeat(lives)+'</span>'+'♡'.repeat(3-lives);$('points').textContent=score;revealLabels();
+ $('instruction').style.opacity=limit(1-played*.4)
 }
 const DURATION=14;let lives=3,safeUntil=0,flight=null,record=null,boardCache=[],saveOK=true;
-const STORE='cellJourney.jump.v1';
-function scores(){try{let a=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(a))boardCache=a.filter(v=>v&&Number.isSafeInteger(v.n)&&v.n>=0&&Number.isFinite(v.t)).slice(0,10)}catch{saveOK=false}return boardCache}
-function saveRun(){let a=[...scores(),{n:score,t:Date.now()}].sort((p,q)=>q.n-p.n||p.t-q.t);let rank=1+a.filter(v=>v.n>score).length;boardCache=a.slice(0,10);try{localStorage.setItem(STORE,JSON.stringify(boardCache))}catch{saveOK=false}record={score,rank}}
-function showRank(){clearInput();let a=scores();$('rankRows').innerHTML='<p class="small">'+(saveOK?'本机前十 · 只记录用完三颗心的对局':'本页前十 · 关闭页面后可能无法保留')+'</p>'+(record?'<p class="myrank">本局 '+record.score+' 分　'+(record.rank<=10?'第 '+record.rank+' 名':'未进前十')+'</p>':'')+(a.length?a.map((v,i)=>'<div class="row"><b>'+(a.findIndex(t=>t.n===v.n)+1)+'</b><span>'+new Date(v.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</span><strong>'+v.n+' 分</strong></div>').join(''):'<p style="margin:32px 0">还没有成绩，第一名等你来拿。</p>');$('ranking').showModal()}
-click('rankClose',()=>$('ranking').close());click('rankGo',()=>{$('ranking').close();go('swim')});
+let rankMode='swim';function storeKey(mode){return mode==='chase'?'cellJourney.chase.v1':'cellJourney.jump.v1'}
+function scores(mode=rankMode){boardCache=[];try{let a=JSON.parse(localStorage.getItem(storeKey(mode))||'[]');if(Array.isArray(a))boardCache=a.filter(v=>v&&Number.isSafeInteger(v.n)&&Number.isFinite(v.t)).slice(0,10)}catch{saveOK=false}return boardCache}
+function saveRun(){let a=[...scores(stage),{n:score,t:Date.now()}].sort((p,q)=>q.n-p.n||p.t-q.t);let rank=1+a.filter(v=>v.n>score).length;boardCache=a.slice(0,10);try{localStorage.setItem(storeKey(stage),JSON.stringify(boardCache))}catch{saveOK=false}record={score,rank,mode:stage}}
+function showRank(which){clearInput();rankMode=typeof which==='string'?which:stage==='clear'?'chase':'swim';
+ $('ranking').querySelector('h2').textContent=rankMode==='chase'?'追踪排行榜':'轻跃排行榜';
+ $('swapRank').textContent=rankMode==='chase'?'看轻跃榜':'看追踪榜';
+ $('swapRank').onclick=()=>showRank(rankMode==='chase'?'swim':'chase');
+ let a=scores();$('rankRows').innerHTML='<p class="small">'+(saveOK?'本机前十 · 只记录用完三颗心的对局':'本页前十 · 关闭页面后可能无法保留')+'</p>'+(record?.mode===rankMode?'<p class="myrank">本局 '+record.score+' 分　'+(record.rank<=10?'第 '+record.rank+' 名':'未进前十')+'</p>':'')+(a.length?a.map((v,i)=>'<div class="row"><b>'+(a.findIndex(t=>t.n===v.n)+1)+'</b><span>'+new Date(v.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</span><strong>'+v.n+' 分</strong></div>').join(''):'<p style="margin:32px 0">还没有成绩，第一名等你来拿。</p>');if(!$('ranking').open)$('ranking').showModal()}
+click('rankClose',()=>$('ranking').close());click('rankGo',()=>{$('ranking').close();go(rankMode)});
 // Each phrase includes a breath. The flow quickens for ~24 crossings, then levels off.
 function gate(i){
  const rise=Math.min(24,i),level=rise/24;
- const at=1.65+i*1.1+rise*(.46-.23*rise/24);
+ const at=1.65+i*.96+rise*(.60-.30*rise/24);const slot=i<24?i:24+(i-24)%12;
  const route=[.49,.415,.537,.58,.47,.379,.44,.548,.49,.402,.5,.579];
- const y=route[i%route.length]+(i<4?0:(rand(53+i)-.5)*.042);
- const pattern=i<6?[2,1,1,2,1,2][i]:i<15?[2,1,2,2,1][i%5]:[2,3,1,2,2,3,2,1,2,2][i%10];
+ const y=route[slot%route.length]+(slot<4?0:(rand(53+slot)-.5)*.042);
+ const pattern=slot<6?[2,1,1,2,1,2][slot]:slot<15?[2,1,2,2,1][slot%5]:[2,3,1,2,2,3,2,1,2,2][slot%10];
  const side=y<.48?1:-1;
  const pieces=Array.from({length:pattern},(_,j)=>({
     side:pattern===1?side:j===2?side:j===0?-1:1,
-    type:(i+(j===2?3:j*2)+Math.floor(i/5))%4,
-    off:pattern===1?0:j===2?.107:((j===0?-1:1)*(i%2?1:-1)*.033),
-    size:j===2?.68:pattern===1?1.09:.88+rand(i*6+j)*.16,
-    seed:i*13+j*2.7,red:0
+    type:(slot+(j===2?3:j*2)+Math.floor(slot/5))%4,
+    off:pattern===1?0:j===2?.107:((j===0?-1:1)*(slot%2?1:-1)*.033),
+    size:j===2?.68:pattern===1?1.09:.88+rand(slot*6+j)*.16,
+    seed:slot*13+j*2.7,red:0
  }));
- return {at,y,i,level,pieces,hit:false,passed:false}
+ return {at,y,i,slot,level,pieces,hit:false,passed:false}
 }
 function finishTrip(skip){if(flight)return;flight={at:time,x:p.x,y:p.y,skip,b:bg,alpha:+change.style.opacity};done=time+.0001;if(!skip)saveRun();$('skipPath').disabled=$('jump').disabled=true;$('instruction').style.display='none';burst(p.x,p.y,'#c17a2c',30,u*.19)}
 function loseHeart(x,y){if(flight||time<safeUntil)return;lives--;safeUntil=time+1.2;flash=.25;mark(x,y,'−1 ♥');p.v=-h*.28;if(!lives)finishTrip(false)}
@@ -436,13 +477,13 @@ function jump(){if(paused||stage!=='swim'||done)return;started=true;if(p.y<=p.r+
 function floorAt(x){return h*(.858+.022*sin(7*x/w+voyage*17)+.011*sin(15*x/w+voyage*27))}
 function hills(){
  for(let j=0;j<3;j++){
- c.beginPath();c.moveTo(-3,h);for(let x=-3;x<=w+6;x+=5)c.lineTo(x,floorAt(x)+h*(.028*j+.014*j*sin(x/w*10+voyage*29+j)));c.lineTo(w+4,h);c.closePath();c.fillStyle=['#99a13f4b','#94933347','#69854540'][j];c.fill();c.lineWidth=.9;c.strokeStyle='#6975288a';c.stroke()
+ c.beginPath();c.moveTo(-3,h);for(let x=-3;x<=w+6;x+=5)c.lineTo(x,floorAt(x)+h*(.028*j+.014*j*sin(x/w*10+voyage*29+j)));c.lineTo(w+4,h);c.closePath();c.fillStyle=played>=FLOW_AT&&!flight?['#10393975','#194342a9','#0c3135a9'][j]:['#99a13f4b','#94933347','#69854540'][j];c.fill();c.lineWidth=.9;c.strokeStyle=played>=FLOW_AT&&!flight?'#bde6bb66':'#6975288a';c.stroke()
  }
  for(let i=0;i<17;i++){let x=frac(rand(i)+1-voyage*.89)*w,y=floorAt(x)+u*.013,r=u*.042*(.38+rand(i+90));c.save();c.translate(x,y);c.rotate(sin(i+time*.78)*.25);c.strokeStyle='#a86a2980';c.lineWidth=1;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-r*.25,-r/2,r*.21,-r);c.stroke();dot(.21*r,-r,1.8,'#9e602c98');c.restore()}
 }
 function gateGeometry(o){
- const center=h*(o.y+(.013+.015*o.level)*sin(time*1.28+o.i));
- const gap=h*(o.pieces.length===1?.116:o.i===0?.185:.165-.032*o.level);
+ const center=h*(o.y+(.013+.015*o.level)*sin(time*1.28+o.slot));
+ const gap=h*(o.pieces.length===1?.116:o.i===0?.185:.165-.046*o.level);
  const pieces=o.pieces.map((part,j)=>{
    const {side,size,type,seed}=part;
    const r=Math.min(h*.088,w*.091)*size;
@@ -472,13 +513,67 @@ function drawGate(o,x,dt){
  if(x>p.x&&x<w*.99){
    for(let j=-1;j<=1;j++){
       let tx=x+j*u*.032,ty=center+sin(time*1.7+j*.46)*3;
-      glow(tx,ty,j?7:13,.6);dot(tx,ty,j?1.65:2.7,'#af6823bc')
+      glow(tx,ty,j?7:13,.6);dot(tx,ty,j?1.65:2.7,played>=FLOW_AT?'#fff6bd':'#af6823bc')
    }
  }
  // Count a passage once, after the trailing edge of the last silhouette has cleared.
  if(!o.passed&&started&&!flight&&x+rear<p.x-p.r){
    o.passed=true;if(!o.hit){score++;mark(p.x+p.r,p.y-p.r,'+1');burst(p.x,p.y,'#ad6a28',10,p.r*1.4)}
  }
+}
+const FLOW_AT=gate(24).at;
+let wake=[];
+function currents(dt,amount){
+ if(flight)return;
+ if(!wake.length||time-wake[0].t>.012)wake.unshift({t:time,y:p.y/h});
+ while(wake.length&&time-wake.at(-1).t>1.25)wake.pop();
+ c.save();c.globalAlpha=amount;
+ const dusk=c.createLinearGradient(0,0,w*.32,h);
+ dusk.addColorStop(0,'#162a3de9');dusk.addColorStop(.47,'#174248e8');dusk.addColorStop(.8,'#458176e1');dusk.addColorStop(1,'#133c41ed');
+ c.fillStyle=dusk;c.fillRect(0,0,w,h);
+ // Soft, slow pools of algae light behind the playing field.
+ for(let i=0;i<6;i++){
+   let x=frac(.22*i-time*.018)*w,y=h*((i%2?.94:.04)+.056*sin(time*.38+i));
+   let r=u*(.39+.16*rand(i)),g=c.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,i%2?'#fae09c59':'#62cbb343');g.addColorStop(1,'#a8e8b300');
+   c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
+ }
+ for(let i=0;i<3;i++){
+   c.beginPath();c.moveTo(-3,h);
+   for(let x=-3;x<=w+6;x+=6){const t=time*(.31+i*.22)+x/u*(3+i);
+     c.lineTo(x,h*(.78+.05*i+.04*sin(t)+.043*cos(t*.61+i*2)))}
+   c.lineTo(w+6,h);c.fillStyle=['#28625640','#17484361','#102e378a'][i];c.fill()
+ }
+ for(let i=0;i<68;i++){
+   let x=frac(rand(i+14)-time*(.013+.043*rand(i)))*w;
+   let y=h*(.51+.45*sin(i*21.23+time*.046))+.022*u*cos(i+time*.47);
+   let f=(.5+.49*sin(i*5.08+time*(.7+rand(i))))**2;
+   c.globalAlpha=amount*f;
+   dot(x,y,.6+rand(i)*1.2,i%4?'#ffdf91':'#ddffec');
+   if(i%3===1)glow(x,y,u*.033,f*amount*.6)
+ }
+ c.restore()
+}
+function comet(){
+ l.save();l.lineCap='round';l.lineJoin='round';
+ for(let j=-1;j<=1;j++){
+   let g=l.createLinearGradient(p.x*.04,0,p.x,0);
+   g.addColorStop(0,'#9fe1cb00');g.addColorStop(.53,j?'#ffedb658':'#ffe7a590');g.addColorStop(1,'#fff7d9');
+   l.strokeStyle=g;l.beginPath();l.moveTo(p.x-p.r*.55,p.y);
+   for(let i=0;i<wake.length;i++){
+     const q=wake[i],t=(time-q.t)/1.25,x=p.x-p.r*.64-t*w*.265;
+     const y=q.y*h+t*u*(.027*sin(t*5+time*2+j)+j*.055);
+     l.lineTo(x,y)
+   }
+   l.lineWidth=j?1.1:2.2;l.stroke();
+   if(!j){l.lineWidth=p.r*.38;l.globalAlpha=.23;l.stroke();l.globalAlpha=1}
+ }
+ for(let i=0;i<wake.length;i+=3){
+   let q=wake[i],t=(time-q.t)/1.25;
+   let x=p.x-p.r*.72-t*w*.265,y=q.y*h+u*t*.10*(rand(q.t)-.5);
+   l.globalAlpha=limit(1-t);dot(x,y,1+rand(q.t+2)*1.3,'#ffdda0',l)
+ }
+ l.restore();glow(p.x,p.y,p.r*2.3,.48)
 }
 function swim(dt){
  if(started&&!done){played+=dt;voyage=played/DURATION;p.v+=1.52*h*dt;p.y+=p.v*dt;
@@ -487,18 +582,24 @@ function swim(dt){
  while(played>objs[0].at+2.3){objs.shift();objs.push(gate(objs.at(-1).i+1))}
  }
  let cycle=1-Math.abs(1-voyage%2);if(!flight&&cycle<.50)backdrop(2,ease((cycle-.106)/.355));else if(!flight)backdrop(3,ease((cycle-.51)/.38));
- let dist=voyage;for(let i=0;i<4;i++){let q=frac(rand(i+7)-dist*(.39+i*.096)),y=h*(i%2?.72:.28),r=u*(.13+.115*rand(i+123));c.save();c.globalAlpha=.065+.1*sin(PI*cycle);neuron(w*q,y,r,i%3,1,false,true);c.restore()}
- hills();if(!started&&!flight)p.y=h*(.48+.012*sin(time*2));trail(dt);
+ const flow=played>=FLOW_AT&&!flight;
+ game.classList.toggle('flow',flow);
+ if(flow){backdrop(3,.37);currents(dt,ease((played-FLOW_AT)/1.4))}
+ if(!flow){ let dist=voyage;for(let i=0;i<4;i++){let q=frac(rand(i+7)-dist*(.39+i*.096)),y=h*(i%2?.72:.28),r=u*(.13+.115*rand(i+123));c.save();c.globalAlpha=.065+.1*sin(PI*cycle);neuron(w*q,y,r,i%3,1,false,true);c.restore()}}
+ hills();if(!started&&!flight)p.y=h*(.48+.012*sin(time*2));if(!flow)trail(dt);
  if(!flight)for(let o of objs){
    const x=p.x+(o.at-played)*(mob?.38:.302)*w;
    if(x>w*1.26||x<-w*.27)continue;
    drawGate(o,x,dt)
  }
  if(flight){let t=ease((time-flight.at)/.82);p.x=mix(flight.x,w*.74,t);p.y=mix(flight.y,h*.49,t);p.v=0;if(change.src!==media[4].src)change.src=media[4].src;change.style.opacity=flight.b===3?mix(flight.alpha,1,t):t;glow(w*.74,h*.49,u*.29,t);ring(w*.74,h*.49,u*.126,'#ac5f23',time);for(let i=0;i<32;i++)dot(frac(rand(i)-t*1.1)*w,h*rand(i+61),1+rand(i),'#b77523a7')}
+ if(flow){
+   comet();dot(p.x,p.y,p.r*.95,'#ffcc66')
+ }
  cell('n',p.x,p.y,p.r,{a:limit(p.v/h,-.43,.43),wx:1.13,red:flash*4,alpha:time<safeUntil&&!flight?.7+.23*sin(time*24):1});glow(p.x-4,p.y,p.r*1.33,.25);
  if(time<safeUntil&&!flight)ring(p.x,p.y,p.r*1.42,'#ae5822',time);
  $('progress').innerHTML='<span style="color:#a14029">'+'♥'.repeat(lives)+'</span>'+'♡'.repeat(3-lives);$('points').textContent=score;$('meter').style.width=cycle*100+'%';
- $('region').textContent=flight?'抵达壳核':cycle<.32?'微光浅滩':cycle<.69?'神经纤维':'金色壳核';
+ $('region').textContent=flight?'抵达壳核':flow?'心流模式':cycle<.32?'微光浅滩':cycle<.69?'神经纤维':'金色壳核';
  $('instruction').style.opacity=limit(1-(played-(started?0:played))*.55);if(flight&&time-flight.at>.84)go('arrive')
 }
 function lineage(k,x,y,r){
@@ -533,7 +634,7 @@ function draw(dt){
  let v=started?limit((time-played)/.92):0,f=ease(v),cx=w*(.39+.11*f),cy=y+b,rr=u*(mob?.208:.184);
  cell('t',cx,cy,rr*(1+.036*sin(f*7)),{a:-.18,car:started?1.23*f:0});
  if(v<1){let xx=mix(w*.694,cx+rr*1.12,f),yy=mix(h*.49+b,cy-rr*.29,f);c.save();c.globalAlpha=1-ease((v-.36)*2);ring(xx,yy,u*.087,'#748134',time);receptor(xx-u*.035,yy+u*.012,-.28,u*.080);c.restore();glow(xx,yy,u*.084,.37+sin(time*3)*.18)}
- if(started&&v===1&&!ready){ready=true;burst(cx,cy,'#788230',38,u*.31);layer.querySelector('h1').textContent='CAR-T，出发吧';layer.querySelector('.sub').textContent='追上带橙点的 B 细胞。碰到后，才知道它是否参与了自身免疫反应。';$('equip').disabled=false;$('equip').textContent='开始追踪';click('equip',()=>go('chase'))}
+ if(started&&v===1&&!ready){ready=true;burst(cx,cy,'#788230',38,u*.31);layer.querySelector('h1').textContent='CAR-T，出发吧';layer.querySelector('.sub').textContent='橙点加分，青点掉一颗心。颜色仅供游戏辨认。';$('equip').disabled=false;$('equip').textContent='开始追踪';click('equip',()=>go('chase'))}
  break}
  case 'chase':chase(dt);break;
  case 'clear':
