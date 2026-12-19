@@ -269,7 +269,7 @@ function go(s){
  }else if(s==='morph'){
    str=header('一颗细胞，慢慢有了方向','多巴胺能神经前体细胞','分化中')+bottom(button('sail','前往壳核','act','disabled'))
  }else if(s==='arrive'){
-   str=header('谢谢你，微光信使！','你把神经前体细胞送到了壳核。\n它们有机会在这里成熟，释放多巴胺。','抵达壳核'+(record?'  ·  '+record.score+' 分  ·  '+(record.rank<=10?'本机第 '+record.rank+' 名':'未进前十'):''))+bottom(button('again','再游一次','soft'),button('rank','排行榜'),button('other','回到起点','soft'))
+   str=header('谢谢你，微光信使！','你送来的前体细胞在壳核里成熟，释放多巴胺，\n有望让这位帕金森病患者迈步更轻松。','抵达壳核'+(record?'  ·  '+record.score+' 分  ·  '+(record.rank<=10?'本机第 '+record.rank+' 名':'未进前十'):''))+bottom(button('again','再游一次','soft'),button('rank','排行榜'),button('other','回到起点','soft'))
  }else{
  let a=s==='raw',b=s==='early';str=header(a?'还没有分化':b?'方向对了，还差一步':'走到了另一条路',a?'未分化的多能干细胞可能异常增殖，形成畸胎瘤。':b?'这些早期细胞还没确定类型，可能继续增殖，\n也可能无法补上需要的功能。':'它有自己的工作，却补不上这里需要的多巴胺信号。',a||b?'一种可能的风险':'分化结果')+bottom(button('back','重新选择'))
  }
