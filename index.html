@@ -131,6 +131,7 @@ body.turned dialog{inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50
 
  #play #scene{transition:filter 1s}
  #play.narrow[data-stage=clear] .bottom button{padding:.5em .6em}
+#play.docking #layer>:not(#pause){visibility:hidden;pointer-events:none}
 </style></head>
 <body><main id="play"><div id="scene"><img id="paper" class="paper"><img id="change" class="paper"><img id="intro" alt="今天，你想成为谁？"></div><canvas id="ink"></canvas><canvas id="lights"></canvas><section id="layer"></section><nav id="nav"></nav></main><audio id="music" loop preload="none" src="music.mp3"></audio>
 <dialog id="guide"><header><h2>从哪里出发？</h2><button class="round" id="close" aria-label="关闭">×</button></header><button id="guideTurn" class="soft" hidden>横屏玩</button><div id="chapters"></div><p class="small" style="margin-top:20px">游动、得分、生命值和颗粒颜色为游戏设定。<br>现实中的神经前体细胞由手术移植至壳核。</p></dialog><dialog id="ranking"><header><h2>轻跃排行榜</h2><button id="rankClose" class="round" aria-label="关闭">×</button></header><button id="swapRank" class="soft" style="font-size:14px">切换排行榜</button><div id="rankRows"></div><button id="rankGo" class="act" style="display:block;margin:22px auto 0">挑战一次</button></dialog>
@@ -162,7 +163,7 @@ function cell(kind,x,y,r,o={}){
  if(kind==='b')for(let i=0;i<6;i++){let a=tau*i/6+s,d=membrane(1,a,.062,time*.56+s);dot(d*cos(a),d*.91*sin(a),Math.max(.105,2.45/r),o.protective?'#267d79':'#c74e10')}
  // BCR binding tips are schematic. Both groups retain the same CD19 target.
  if(kind==='b'){
-   const angle=s+Math.round((-2.1-s-PI/6)/(PI/3))*PI/3+PI/6;
+   const angle=o.closeup?-PI/2:s+Math.round((-2.1-s-PI/6)/(PI/3))*PI/3+PI/6;
    c.save();c.translate(.97*cos(angle),.91*sin(angle));c.rotate(angle+PI/2);
    const k=limit(30/r,1,1.35);c.scale(k,k);
    c.lineCap='round';c.lineJoin='round';c.strokeStyle='#65422b';c.lineWidth=Math.max(.055,1.6/(r*k));
@@ -239,10 +240,13 @@ function menu(){
 function pause(){if(!playArea())return;paused=!paused;clearInput();if(paused){layer.insertAdjacentHTML('beforeend','<div id="pause"><h1>歇一会儿</h1>'+button('resume','继续')+'</div>');click('resume',pause)}else $('pause')?.remove();menu()}
 let boost=0,rest=0;function dash(){if(paused||stage!=='chase'||rest>0)return;started=true;boost=.2;rest=1.2;burst(p.x,p.y,'#9eac28',10,p.r*1.05)}let index=[['home','选一颗细胞'],['equip','装上 CAR'],['chase','躲避与追踪'],['clear','目标消失以后'],['goal','记住要找的神经元'],['tree','两次选择'],['neural','辨认神经元'],['morph','分化变身'],['swim','轻点上游'],['fiber','穿过神经纤维'],['gold','靠近壳核'],['arrive','让信号亮起来'],['early','只分化了一半'],['raw','跳过分化']];
 $('chapters').innerHTML=index.map(([id,n],i)=>([0,1,4,12].includes(i)?'<small>'+({0:'出发',1:'T 细胞',4:'干细胞',12:'另一种结果'}[i])+'</small>':'')+button('to-'+id,n+'<span>↗</span>','jumpTo')).join('');
+$('to-chase').insertAdjacentHTML('afterend',button('to-dock','CAR 与 CD19 对接<span>↗</span>','jumpTo'));
+click('to-dock',()=>{$('guide').close();go('chase');startDock()});
 for(let [id] of index)click('to-'+id,()=>{$('guide').close();go(id)});click('close',()=>$('guide').close());
 function clearInput(){keys={};down=aim=stick=null;if($('thumb'))$('thumb').style.transform='none'}
 let finished=false;
 function go(s){
+ dock=null;game.classList.remove('docking');
  finished=stage==='chase'&&s==='clear';let totalHits=hits;game.classList.remove('flow');wake=[];ripple=[];
  clearInput();let seek=({fiber:.47,gold:.84})[s]||0;if(seek)s='swim';if(!finished&&s!=='arrive'&&s!=='swim')record=null;
  stage=s;boost=rest=0;time=0;done=played=hits=flash=freeze=0;ready=started=paused=false;sel=-1;parts=[];tail=[];objs=[];marks=[];p={};voyage=seek;level=s==='neural'?1:0;
@@ -408,6 +412,8 @@ game.onpointerdown=e=>{if(e.target.closest('button,#joystick,nav')||paused||!pla
 game.onpointermove=e=>{if(e.pointerId===down&&stage==='chase')aim=point(e)};game.onlostpointercapture=e=>{if(down===e.pointerId)down=null};
 window.onkeydown=e=>{if($('guide').open||$('ranking').open)return;if(e.key==='Escape'){if(playArea())pause();else go('home');return}if(paused||!playArea())return;if(e.code==='Space'&&document.activeElement.tagName==='BUTTON'&&document.activeElement.id!=='jump')return;
  if(stage==='chase'&&e.code==='Space'){e.preventDefault();if(!e.repeat)dash()}if(stage==='swim'&&['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)jump()}if(stage==='chase'&&/^(Arrow(Up|Down|Right|Left)|Key[WASD])$/.test(e.code)){e.preventDefault();started=true;keys[e.code]=true;aim=null}}
+window.addEventListener('keydown',e=>{if(dock&&e.code!=='Escape'&&!paused&&!$('guide').open)e.stopImmediatePropagation()},true);
+game.addEventListener('pointerdown',e=>{if(dock&&!e.target.closest('button,nav'))e.stopImmediatePropagation()},true);
 window.onkeyup=e=>delete keys[e.code];window.onblur=clearInput;
 function mark(x,y,t){marks.push({x,y,txt:t,t:0})}
 function hit(o,x,y){if(o)o.red=.32;score--;flash=.18;mark(x,y,'−1')}
@@ -415,6 +421,40 @@ function trail(dt){
  if(!tail.length||hypot(p.x-tail[tail.length-1].x,p.y-tail[tail.length-1].y)>2||stage==='swim')tail.push({x:p.x,y:p.y,t:0});
  for(let k of tail){k.t+=dt*1.8;if(stage==='swim')k.x-=dt*w*.28;for(let i=0;i<3;i++){let q=rand(i+k.y),x=k.x+(q-.5)*k.t*p.r*.7,y=k.y+(rand(i+k.x)-.5)*p.r*(.18+k.t*.85);dot(x,y,(.5+2*q)*(1-limit(k.t)),stage==='swim'?'#cf7c25a9':'#80911bbb')}}
  tail=tail.filter(t=>t.t<1)
+}
+let dock=null;
+function startDock(target=null){
+ dock={t:0,target};game.classList.add('docking');clearInput()
+}
+function drawDock(dt){
+ beginLayer(c);beginLayer(l);
+ const t=dock.t+=dt,x=w/2,y=h*.5,r=u*.151,lock=ease(t/.78),away=ease((t-1.72)/1.16);
+ const left=x-r*(1.33+.62*(1-lock)+.85*away),right=x+r*(1+.62*(1-lock)+.19*away);
+ const fade=1-ease((t-1.77)/.89),light=ease((t-.49)/.28)*(1-ease((t-1.42)/.42));
+ dust();
+ cell('t',left,y,r,{a:.2,car:1.3});
+ cell('b',right,y,r*(.42+.58*fade),{alpha:fade,closeup:true});
+ const fs=limit(.043*u,14,23);
+ label('CAR-T',left,y-r*1.52,fs,'#405017');
+ if(fade>.1)label('B 细胞',right,y-r*1.72,fs,'#974515');
+ if(light>0){
+   glow(x,y,r*.8,light);dot(x,y,r*.095,'#fff6ac');
+   label('CD19',x,y+r*1.13,fs*.9,'#974515');
+   c.beginPath();c.moveTo(x,y+r*.96);c.lineTo(x,y+r*.19);c.lineWidth=1;c.strokeStyle='#975328';c.stroke();
+   for(let i=0;i<10;i++){
+     const f=limit((t-.77-i*.04)/.65),a=(i-5)*.135;
+     if(f>0&&f<1)dot(x+r*(f*1.46-.56),y+r*a*sin(PI*f),r*.053,'#e6aa33')
+   }
+ }
+ if(t>1.76)for(let i=0;i<32;i++){
+   const f=limit((t-1.76-rand(i)*.36)/.86),a=i*2.4,d=r*(.42+f*(.52+rand(i+4)));
+   dot(right+d*cos(a),y+d*sin(a),r*(.035+.078*rand(i+11))*(1-f),'#cb73299a')
+ }
+ label(t<1.28?'CAR 认出了 B 细胞表面的 CD19':t<1.99?'CAR-T 释放杀伤颗粒':'B 细胞进入凋亡，CAR-T 继续巡游',x,y+u*.315,fs);
+ if(t>=3.1){
+   if(dock.target){dock.target.kill=time-.69;burst(dock.target.x,dock.target.y,'#cf7518',12,r*.7)}
+   dock=null;game.classList.remove('docking');clearInput()
+ }
 }
 function chase(dt){
  if(done){
@@ -443,7 +483,9 @@ function chase(dt){
          if(!lives){done=time||.00001;saveRun();clearInput();burst(p.x,p.y,'#839448',25,p.r*1.7)}
        }
        else{
-         score+=5;hits++;burst(x,y,'#cf7518',12,o.r*1.45);
+         score+=5;hits++;
+         if(hits===1){$('points').textContent=score;startDock(o);return}
+         burst(x,y,'#cf7518',12,o.r*1.45);
          if([3,7,12,18,25].includes(hits))bringDrifter();
 
        }
@@ -663,6 +705,7 @@ function tree(){
 }
 function draw(dt){
  if(paused||$('guide').open||$('ranking').open||document.hidden)return;
+ if(dock){drawDock(dt);return}
  time+=dt;flash=Math.max(0,flash-dt);beginLayer(c);beginLayer(l);
  let x=w/2,y=h*.5,a=u*.16,b=.009*u*sin(time*1.45);
  if(stage!=='home')dust();
