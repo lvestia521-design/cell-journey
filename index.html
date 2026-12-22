@@ -75,6 +75,11 @@ body.turned dialog{inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50
 #play.wide #hint{top:71%!important}
 #play.wide #menu,.wide .hud{top:8px}
 #play.wide #skipPath{bottom:5%}
+#play[data-stage=chase] #skipPath{left:50%;transform:translateX(-50%);top:max(17px,env(safe-area-inset-top));bottom:auto;min-height:42px}
+#play.wide[data-stage=chase] #skipPath{left:45%;top:9px;min-height:35px;padding:.4em .9em;font-size:13px}
+#play:is(.tall,.smallPhone)[data-stage=chase] #skipPath{top:auto;left:53%;bottom:max(6%,env(safe-area-inset-bottom));min-height:44px;font-size:14px;padding:.45em .75em;gap:5px}
+@media(max-width:780px){#play:not(.tall,.wide)[data-stage=chase] #skipPath{top:auto;bottom:4%}}
+#play.wide.smallPhone[data-stage=chase] #instruction{top:21%;width:90%}
 #play.wide.tight #travel{top:10px;left:44%;width:22%;font-size:11px;line-height:1;gap:3px;padding:2px 6px 6px}
 #play.tight .sub{font-size:12px}
 #play.tight .tag{font-size:10px}
@@ -247,7 +252,7 @@ function clearInput(){keys={};down=aim=stick=null;if($('thumb'))$('thumb').style
 let finished=false;
 function go(s){
  dock=null;game.classList.remove('docking');
- finished=stage==='chase'&&s==='clear';let totalHits=hits;game.classList.remove('flow');wake=[];ripple=[];
+ finished=stage==='chase'&&s==='clear'&&lives===0;let totalHits=hits;game.classList.remove('flow');wake=[];ripple=[];
  clearInput();let seek=({fiber:.47,gold:.84})[s]||0;if(seek)s='swim';if(!finished&&s!=='arrive'&&s!=='swim')record=null;
  stage=s;boost=rest=0;time=0;done=played=hits=flash=freeze=0;ready=started=paused=false;sel=-1;parts=[];tail=[];objs=[];marks=[];p={};voyage=seek;level=s==='neural'?1:0;
  backdrop(s==='arrive'?4:s==='swim'||s==='chase'?2:1);menu();intro.style.display=s==='home'&&!mob?'block':'none';game.dataset.stage=s;
@@ -257,7 +262,9 @@ function go(s){
  }else if(s==='equip'){
    str=header('给 T 细胞装上 CAR','有了这个受体，就能认出 B 细胞表面的 CD19。','系统性红斑狼疮  ·  研究场景')+button('equipDot','','homepick','aria-label="点选受体" style="left:57%;top:34%;height:30%;width:24%"')+bottom(button('equip','装上 CAR'))
  }else if(s==='chase'||s==='swim'){
-   let chase=s==='chase';score=0;str='<div class="hud"><span id="progress"></span><i></i><span><b id="points">'+score+'</b> 分</span></div><div class="mid" id="instruction">'+(chase?chasePrompt():'轻点上游 · 跟着金光穿过空隙')+'</div>'+(chase?'<div id="joystick" aria-label="移动摇杆"><div id="thumb"></div></div>'+button('dash','冲刺','dash'):button('skipPath','直达结局<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3L11 9L3 15ZM15 3V15"/></svg>','soft')+button('jump',icon('up')+'轻跃','jump')+'<div id="travel"><div id="region"></div><span><em id="meter"></em></span></div>');
+   let chase=s==='chase';score=0;str='<div class="hud"><span id="progress"></span><i></i><span><b id="points">'+score+'</b> 分</span></div><div class="mid" id="instruction">'+(chase?chasePrompt():'轻点上游 · 跟着金光穿过空隙')+'</div>';
+   str+=button('skipPath','直达结局<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3L11 9L3 15ZM15 3V15"/></svg>','soft');
+   str+=chase?'<div id="joystick" aria-label="移动摇杆"><div id="thumb"></div></div>'+button('dash','冲刺','dash'):button('jump',icon('up')+'轻跃','jump')+'<div id="travel"><div id="region"></div><span><em id="meter"></em></span></div>';
    if(chase)resetChase();else resetSwim()
  }else if(s==='clear'){
    str=header('谢谢你，CAR-T！',(!finished||totalHits)?'你清除了参与自身免疫反应的 B 细胞，\n帮助这位狼疮患者减轻了免疫攻击。':'这次清除的是正常 B 细胞。\n再试一次，追踪橙色颗粒吧。',finished?'生命耗尽 · 命中 '+totalHits+' 颗 · '+score+' 分':'系统性红斑狼疮 · 模拟情景')
@@ -278,7 +285,9 @@ function go(s){
  let a=s==='raw',b=s==='early';str=header(a?'还没有分化':b?'方向对了，还差一步':'走到了另一条路',a?'未分化的多能干细胞可能异常增殖，形成畸胎瘤。':b?'这些早期细胞还没确定类型，可能继续增殖，\n也可能无法补上需要的功能。':'它有自己的工作，却补不上这里需要的多巴胺信号。',a||b?'一种可能的风险':'分化结果')+bottom(button('back','重新选择'))
  }
  layer.innerHTML=str;click('rank',showRank);click('chooseT',()=>go('equip'));click('chooseS',()=>go('goal'));click('equip',equip);click('equipDot',equip);click('again',()=>go(s==='clear'?'chase':'swim'));click('other',()=>go(s==='clear'?'goal':'home'));click('remember',()=>go('tree'));click('sail',()=>go('swim'));click('back',()=>go('tree'));
- if(s==='neural'||s==='tree')bindTree();if(s==='chase'){bindStick();click('dash',dash)}if(s==='swim'){click('skipPath',()=>finishTrip(true));$('jump').onpointerdown=e=>{e.stopPropagation();jump()};$('jump').onclick=e=>{if(!e.detail)jump()}}
+ if(s==='neural'||s==='tree')bindTree();
+ if(s==='chase'){bindStick();click('dash',dash);click('skipPath',()=>go('clear'))}
+ if(s==='swim'){click('skipPath',()=>finishTrip(true));$('jump').onpointerdown=e=>{e.stopPropagation();jump()};$('jump').onclick=e=>{if(!e.detail)jump()}}
 }
 function equip(){if(started)return;started=true;played=time;burst(w*.687,h*.48,'#aabe35');$('equip').disabled=true;$('equip').textContent='装载中';$('equipDot').remove()}
 function pickX(i){return .5+(i-1)*(mob?.312:.217)}
